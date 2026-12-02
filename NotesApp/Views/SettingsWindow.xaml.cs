@@ -24,15 +24,13 @@ namespace NotesApp.Views
             DataContext = new SettingsViewModel();
         }
 
-        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        private void ExportPasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
             var vm = DataContext as SettingsViewModel;
             if (vm != null)
             {
                 vm.ExportPassword = ExportPasswordBox.Password;
-                vm.SaveSettings();
             }
-            Close();
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)

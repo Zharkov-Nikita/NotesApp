@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NotesApp.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
@@ -26,6 +27,15 @@ namespace NotesApp.Views
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
             NavigationService.GoBack();
+        }
+
+        private void GroupName_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            var vm = DataContext as ApplicationViewModel;
+            if (vm != null)
+            {
+                vm.IsGroupsChanged = true;
+            }
         }
     }
 }

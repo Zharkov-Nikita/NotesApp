@@ -8,11 +8,13 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Windows.Input;
 
 namespace NotesApp.ViewModels
 {
     public class NoteViewModel : INotifyPropertyChanged
     {
+        private bool isNoteChanged = false;
         public Note Note { get; set; }
         public ObservableCollection<Attachment> Attachments { get; set; }
         public ObservableCollection<Group> Groups { get; set; }
@@ -35,6 +37,17 @@ namespace NotesApp.ViewModels
                 }
 
                 OnPropertyChanged(nameof(SelectedGroup));
+            }
+        }
+
+        public bool IsNoteChanged
+        {
+            get { return isNoteChanged; }
+            set
+            {
+                isNoteChanged = value;
+                // Перепроверить условие CanExecute у всех команд
+                CommandManager.InvalidateRequerySuggested();
             }
         }
 
@@ -110,14 +123,19 @@ namespace NotesApp.ViewModels
         {
             get
             {
-                return saveNoteCommand ?? (saveNoteCommand = new RelayCommand(obj =>
-                {
-                    using (var db = new ApplicationContext())
+                // Передаём вторым параметром метод проверки: можно ли выполнить команду
+                return saveNoteCommand ?? (saveNoteCommand = new RelayCommand(
+                    obj =>
                     {
-                        db.Notes.Update(Note);
-                        db.SaveChanges();
-                    }
-                }));
+                        using (var db = new ApplicationContext())
+                        {
+                            db.Notes.Update(Note);
+                            db.SaveChanges();
+                        }
+                        IsNoteChanged = false;
+                    },
+                    obj => IsNoteChanged // Кнопка активна только если есть изменения
+                ));
             }
         }
 
@@ -171,6 +189,9 @@ namespace NotesApp.ViewModels
             {
                 SelectedGroup = Groups.FirstOrDefault(g => g.Id == Note.GroupId);
             }
+
+            // Подписываемся на изменение свойств, чтобы включать кнопку "Сохранить"
+            Note.PropertyChanged += (s, e) => { IsNoteChanged = true; };
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

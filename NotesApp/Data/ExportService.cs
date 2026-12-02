@@ -17,7 +17,7 @@ namespace NotesApp.Data
             public List<Attachment> Attachments { get; set; } = new();
         }
 
-        public static void Export(string zipPath)
+        public static void Export(string zipPath, string password)
         {
             var data = new ExportData();
 
@@ -65,18 +65,47 @@ namespace NotesApp.Data
             }
             ZipFile.CreateFromDirectory(tempDir, zipPath);
 
+            if (!string.IsNullOrEmpty(password))
+            {
+                EncryptFile(zipPath, password);
+            }
+
             // Удаляем временную папку
             Directory.Delete(tempDir, true);
         }
 
-        public static void Import(string zipPath)
+        public static void Import(string zipPath, string password)
         {
             string tempDir = Path.Combine(Path.GetTempPath(), "NotesAppImport");
             if (Directory.Exists(tempDir))
             {
                 Directory.Delete(tempDir, true);
             }
-            ZipFile.ExtractToDirectory(zipPath, tempDir);
+            
+            try
+            {
+                if (!string.IsNullOrEmpty(password))
+                {
+                    // Если пароль задан, расшифровываем копию архива
+                    string tempZipPath = Path.Combine(Path.GetTempPath(), "temp_import.zip");
+                    File.Copy(zipPath, tempZipPath, true);
+                    EncryptFile(tempZipPath, password);
+                    ZipFile.ExtractToDirectory(tempZipPath, tempDir);
+                    File.Delete(tempZipPath);
+                }
+                else
+                {
+                    ZipFile.ExtractToDirectory(zipPath, tempDir);
+                }
+            }
+            catch (Exception)
+            {
+                if (Directory.Exists(tempDir))
+                {
+                    Directory.Delete(tempDir, true);
+                }
+                throw new Exception("Неверный пароль или файл повреждён.");
+            }
 
             string jsonPath = Path.Combine(tempDir, "data.json");
             if (!File.Exists(jsonPath))
@@ -189,6 +218,20 @@ namespace NotesApp.Data
                 db.SaveChanges();
             }
             Directory.Delete(tempDir, true);
+        }
+
+        // Шифрование / дешифрование файла
+        public static void EncryptFile(string filePath, string password)
+        {
+            byte[] bytes = File.ReadAllBytes(filePath);
+            byte[] key = Encoding.UTF8.GetBytes(password);
+
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                bytes[i] = (byte)(bytes[i] ^ key[i % key.Length]);
+            }
+
+            File.WriteAllBytes(filePath, bytes);
         }
     }
 }

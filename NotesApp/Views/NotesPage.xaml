@@ -29,31 +29,43 @@
              ToolTip="Поиск заметок..."/>
 
         <!-- Группы -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="5">
-            <Button Content="Добавить" Width="80" Command="{Binding AddNoteCommand}"/>
-            <ListBox ItemsSource="{Binding Groups}" Margin="10,0,0,0" 
-                 ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                <ListBox.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal"/>
-                    </ItemsPanelTemplate>
-                </ListBox.ItemsPanel>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Name}" Margin="5,0"/>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </StackPanel>
+        <Grid Grid.Row="2" Margin="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Content="Добавить" Width="80" Command="{Binding AddNoteCommand}"/>
+
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="10,0,0,0">
+                <ListBox ItemsSource="{Binding FilterGroups}" SelectedItem="{Binding SelectedFilterGroup}" BorderThickness="0">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="LightGray" BorderThickness="1,0,1,0" Padding="10,5">
+                                <TextBlock Text="{Binding Name}"/>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </ScrollViewer>
+        </Grid>
 
         <!-- Список заметок -->
-        <ListBox Grid.Row="3" Margin="5" ItemsSource="{Binding Notes}" SelectedItem="{Binding SelectedNote}">
+        <ListBox Grid.Row="3" Margin="5" ItemsSource="{Binding Notes}" HorizontalContentAlignment="Stretch"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" SelectedItem="{Binding SelectedNote}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Margin="5">
-                        <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16"/>
-                        <TextBlock Text="{Binding Content}" TextTrimming="CharacterEllipsis" MaxHeight="40"/>
-                    </StackPanel>
+                    <Border BorderBrush="LightGray" BorderThickness="0,0,0,1" Width="Auto" Margin="0,0,0,5" Padding="0,0,0,5">
+                        <StackPanel Margin="5">
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16"/>
+                            <TextBlock Text="{Binding Content}" TextTrimming="CharacterEllipsis" MaxHeight="40"/>
+                        </StackPanel>
+                    </Border>
                 </DataTemplate>
             </ListBox.ItemTemplate>
             <!-- Перехват двойного клика -->

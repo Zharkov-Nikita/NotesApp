@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Windows.Input;
 
 namespace NotesApp.ViewModels
 {
@@ -17,10 +18,14 @@ namespace NotesApp.ViewModels
         private Group selectedGroup;
         private string newGroupName;
         private string searchText;
+        private Group selectedFilterGroup;
+        private bool isGroupsChanged = false;
 
         public ObservableCollection<Note> Notes { get; set; }
         public ObservableCollection<Group> Groups { get; set; }
         public ObservableCollection<Note> TrashNotes { get; set; } = new();
+        public ObservableCollection<Group> FilterGroups { get; set; } = new();
+        public ObservableCollection<Group> EditableGroups { get; set; } = new();
 
         public Note SelectedNote
         {
@@ -70,6 +75,28 @@ namespace NotesApp.ViewModels
                 searchText = value;
                 OnPropertyChanged("SearchText");
                 LoadNotes(); // Перезагрузка при поиске
+            }
+        }
+
+        public Group SelectedFilterGroup
+        {
+            get { return selectedFilterGroup; }
+            set
+            {
+                selectedFilterGroup = value;
+                OnPropertyChanged("SelectedFilterGroup");
+                LoadNotes(); // Перезагрузка
+            }
+        }
+
+        public bool IsGroupsChanged
+        {
+            get { return isGroupsChanged; }
+            set
+            {
+                isGroupsChanged = value;
+                // Перепроверить условие CanExecute у всех команд
+                CommandManager.InvalidateRequerySuggested();
             }
         }
 
@@ -190,11 +217,15 @@ namespace NotesApp.ViewModels
             {
                 return openGroupsCommand ?? (openGroupsCommand = new RelayCommand(obj =>
                 {
-                    var mainWindow = System.Windows.Application.Current.MainWindow as MainWindow;
+                    EditableGroups.Clear();
+                    foreach (var g in Groups)
+                    {
+                        EditableGroups.Add(new Group { Id = g.Id, Name = g.Name });
+                    }
 
+                    var mainWindow = System.Windows.Application.Current.MainWindow as MainWindow;
                     var page = new GroupsPage();
                     page.DataContext = this;
-
                     mainWindow?.MainFrame.Navigate(page);
                 }));
             }
@@ -214,6 +245,12 @@ namespace NotesApp.ViewModels
 
                     using (var db = new ApplicationContext())
                     {
+                        if (db.Groups.Any(g => g.Name == NewGroupName))
+                        {
+                            System.Windows.MessageBox.Show("Группа с таким названием уже существует.");
+                            return;
+                        }
+
                         var group = new Group { Name = NewGroupName };
                         db.Groups.Add(group);
                         db.SaveChanges();
@@ -259,6 +296,46 @@ namespace NotesApp.ViewModels
             }
         }
 
+        private RelayCommand saveGroupsCommand;
+        public RelayCommand SaveGroupsCommand
+        {
+            get
+            {
+                // Передаём вторым параметром метод проверки: можно ли выполнить команду
+                return saveGroupsCommand ?? (saveGroupsCommand = new RelayCommand(
+                    obj =>
+                    {
+                        using (var db = new ApplicationContext())
+                        {
+                            foreach (var g in EditableGroups)
+                            {
+                                if (db.Groups.Any(x => x.Name == g.Name && x.Id != g.Id))
+                                {
+                                    System.Windows.MessageBox.Show("Группа с таким названием уже существует.");
+                                    return;
+                                }
+                            }
+
+                            foreach (var g in EditableGroups)
+                            {
+                                var dbGroup = db.Groups.Find(g.Id);
+                                if (dbGroup != null)
+                                {
+                                    dbGroup.Name = g.Name;
+                                }
+                            }
+                            db.SaveChanges();
+                        }
+
+                        isGroupsChanged = false;
+                        CommandManager.InvalidateRequerySuggested(); // Обновляем состояние кнопки
+                        LoadData();
+                    },
+                    obj => isGroupsChanged // Кнопка активна только если есть изменения
+                ));
+            }
+        }
+
         public ApplicationViewModel()
         {
             Notes = new ObservableCollection<Note>();
@@ -293,6 +370,15 @@ namespace NotesApp.ViewModels
                 {
                     TrashNotes.Add(n);
                 }
+
+                FilterGroups.Clear();
+                FilterGroups.Add(new Group { Id = -1, Name = "Все" });
+                FilterGroups.Add(new Group { Id = 0, Name = "Без группы" });
+                foreach (var g in db.Groups.ToList())
+                {
+                    FilterGroups.Add(g);
+                }
+                SelectedFilterGroup = FilterGroups[0];
             }
         }
 
@@ -306,6 +392,19 @@ namespace NotesApp.ViewModels
                 if (!string.IsNullOrWhiteSpace(SearchText))
                 {
                     query = query.Where(n => n.Title.Contains(SearchText) || n.Content.Contains(SearchText));
+                }
+
+                // Фильтрация по группе
+                if (SelectedFilterGroup != null)
+                {
+                    if (SelectedFilterGroup.Id == 0)
+                    {
+                        query = query.Where(n => n.GroupId == null);
+                    }
+                    else if (SelectedFilterGroup.Id > 0)
+                    {
+                        query = query.Where(n => n.GroupId == SelectedFilterGroup.Id);
+                    }
                 }
 
                 foreach (var n in query.ToList())

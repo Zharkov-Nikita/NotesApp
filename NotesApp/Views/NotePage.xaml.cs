@@ -28,7 +28,11 @@ namespace NotesApp.Views
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.GoBack();
+            var mainWindow = Application.Current.MainWindow as MainWindow;
+            if (mainWindow != null)
+            {
+                mainWindow.MainFrame.Navigate(new NotesPage());
+            }
         }
     }
 }
