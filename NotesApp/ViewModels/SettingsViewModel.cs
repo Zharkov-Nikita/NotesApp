@@ -4,36 +4,41 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace NotesApp.ViewModels
 {
     public class SettingsViewModel : INotifyPropertyChanged
     {
-        private int selectedThemeIndex;
-        private double fontSize = 14;
+        private string selectedTheme;
+        private string selectedFontSize;
         private string dbPath;
         private string exportPassword;
 
-        public int SelectedThemeIndex
+        public System.Collections.ObjectModel.ObservableCollection<string> Themes { get; set; }
+        public System.Collections.ObjectModel.ObservableCollection<string> FontSizes { get; set; }
+
+        public string SelectedTheme
         {
-            get { return selectedThemeIndex; }
+            get { return selectedTheme; }
             set
             {
-                selectedThemeIndex = value;
+                selectedTheme = value;
                 OnPropertyChanged();
             }
         }
-        
-        public double FontSize
+
+        public string SelectedFontSize
         {
-            get { return fontSize; }
+            get { return selectedFontSize; }
             set
             {
-                fontSize = value;
+                selectedFontSize = value;
                 OnPropertyChanged();
             }
         }
-        
+
         public string DbPath
         {
             get { return dbPath; }
@@ -54,11 +59,6 @@ namespace NotesApp.ViewModels
             }
         }
 
-        public SettingsViewModel()
-        {
-            DbPath = ApplicationContext.DbPath;
-        }
-
         private RelayCommand exportCommand;
         public RelayCommand ExportCommand
         {
@@ -77,11 +77,11 @@ namespace NotesApp.ViewModels
                         try
                         {
                             ExportService.Export(dialog.FileName, ExportPassword);
-                            System.Windows.MessageBox.Show("Экспорт успешно завершён!");
+                            MessageBox.Show("Экспорт успешно завершён!");
                         }
                         catch (Exception ex)
                         {
-                            System.Windows.MessageBox.Show("Ошибка экспорта: " + ex.Message);
+                            MessageBox.Show("Ошибка экспорта: " + ex.Message);
                         }
                     }
                 }));
@@ -105,11 +105,11 @@ namespace NotesApp.ViewModels
                         try
                         {
                             ExportService.Import(dialog.FileName, ExportPassword);
-                            System.Windows.MessageBox.Show("Импорт успешно завершён!");
+                            MessageBox.Show("Импорт успешно завершён!");
                         }
                         catch (Exception ex)
                         {
-                            System.Windows.MessageBox.Show("Ошибка импорта: " + ex.Message);
+                            MessageBox.Show("Ошибка импорта: " + ex.Message);
                         }
                     }
                 }));
@@ -123,16 +123,47 @@ namespace NotesApp.ViewModels
             {
                 return saveSettingsCommand ?? (saveSettingsCommand = new RelayCommand(obj =>
                 {
-                    // Логика сохранения настроек (тема, шрифт)
+                    if (!string.IsNullOrEmpty(SelectedFontSize))
+                    {
+                        double size = double.Parse(SelectedFontSize);
+                        Application.Current.Resources["GlobalFontSize"] = size;
+
+                        Properties.Settings.Default.AppFontSize = size;
+                        Properties.Settings.Default.Save();
+                    }
+
+                    if (SelectedTheme == "Тёмная")
+                    {
+                        var darkTheme = new ResourceDictionary { Source = new Uri("DarkTheme.xaml", UriKind.Relative) };
+                        Application.Current.Resources.MergedDictionaries[0] = darkTheme;
+                    }
+                    else
+                    {
+                        var lightTheme = new ResourceDictionary { Source = new Uri("LightTheme.xaml", UriKind.Relative) };
+                        Application.Current.Resources.MergedDictionaries[0] = lightTheme;
+                    }
+
+                    Properties.Settings.Default.AppTheme = SelectedTheme;
+                    Properties.Settings.Default.Save();
 
                     // Закрываем окно
-                    var window = System.Windows.Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.DataContext == this);
+                    var window = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.DataContext == this);
                     if (window != null)
                     {
                         window.Close();
                     }
                 }));
             }
+        }
+
+        public SettingsViewModel()
+        {
+            DbPath = ApplicationContext.DbPath;
+            FontSizes = new System.Collections.ObjectModel.ObservableCollection<string> { "12", "14", "16" };
+            double savedSize = Properties.Settings.Default.AppFontSize;
+            SelectedFontSize = savedSize.ToString();
+            Themes = new System.Collections.ObjectModel.ObservableCollection<string> { "Светлая", "Тёмная" };
+            SelectedTheme = Properties.Settings.Default.AppTheme;
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

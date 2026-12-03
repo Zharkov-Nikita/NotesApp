@@ -1,4 +1,5 @@
-﻿using NotesApp.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using NotesApp.Data;
 using NotesApp.Models;
 using NotesApp.Views;
 using System;
@@ -391,7 +392,9 @@ namespace NotesApp.ViewModels
 
                 if (!string.IsNullOrWhiteSpace(SearchText))
                 {
-                    query = query.Where(n => n.Title.Contains(SearchText) || n.Content.Contains(SearchText));
+                    string searchLower = SearchText.ToLower();
+                    query = query.ToList().Where(n => n.Title.ToLower().Contains(searchLower) ||
+                                                 n.Content.ToLower().Contains(searchLower)).AsQueryable();
                 }
 
                 // Фильтрация по группе

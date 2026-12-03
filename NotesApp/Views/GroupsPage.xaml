@@ -33,13 +33,13 @@
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBox Width="200" Text="{Binding NewGroupName, UpdateSourceTrigger=PropertyChanged}"
                          VerticalContentAlignment="Center" Margin="0,0,5,0"/>
-                <Button Content="Добавить" Width="80" Command="{Binding AddGroupCommand}"/>
+                <Button Content="Добавить" Padding="10,0,10,0" Command="{Binding AddGroupCommand}"/>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Сохранить" Width="80" Margin="5" Command="{Binding SaveGroupsCommand}"/>
-                <Button Content="Назад" Width="80" Margin="5" Click="BackButton_Click"/>
-                <Button Content="Удалить группу" Width="120" Margin="5" Command="{Binding DeleteGroupCommand}"/>
+                <Button Content="Сохранить" Margin="5" Padding="5,0,5,0" Command="{Binding SaveGroupsCommand}"/>
+                <Button Content="Назад" Margin="5" Padding="15,0,15,0" Click="BackButton_Click"/>
+                <Button Content="Удалить группу" Margin="5" Padding="5,0,5,0" Command="{Binding DeleteGroupCommand}"/>
             </StackPanel>
         </StackPanel>
     </Grid>

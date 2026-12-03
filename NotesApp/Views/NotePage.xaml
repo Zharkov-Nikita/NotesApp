@@ -11,6 +11,7 @@
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -31,12 +32,18 @@
             </ComboBox>
         </Grid>
 
+        <!-- Даты -->
+        <StackPanel Grid.Row="1" Margin="0,5,0,0">
+            <TextBlock Text="{Binding Note.CreatedAt, StringFormat='Создано: {0:dd.MM.yyyy HH:mm}'}" FontSize="12" Foreground="Gray"/>
+            <TextBlock Text="{Binding Note.UpdatedAt, StringFormat='Изменено: {0:dd.MM.yyyy HH:mm}'}" FontSize="12" Foreground="Gray"/>
+        </StackPanel>
+
         <!-- Текст -->
-        <TextBox Grid.Row="1" Text="{Binding Note.Content, UpdateSourceTrigger=PropertyChanged}"
+        <TextBox Grid.Row="2" Text="{Binding Note.Content, UpdateSourceTrigger=PropertyChanged}"
                  AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10"/>
 
         <!-- Список картинок -->
-        <StackPanel Grid.Row="2" Orientation="Vertical" Margin="0,0,0,10">
+        <StackPanel Grid.Row="3" Orientation="Vertical" Margin="0,0,0,10">
             <Button Content="Добавить фото" Width="120" HorizontalAlignment="Left" Command="{Binding AddImageCommand}"/>
             <ItemsControl ItemsSource="{Binding Attachments}" Margin="0,5,0,0">
                 <ItemsControl.ItemsPanel>
@@ -48,7 +55,8 @@
                     <DataTemplate>
                         <Border BorderBrush="Gray" BorderThickness="1" Margin="5" Padding="5">
                             <StackPanel>
-                                <Image Source="{Binding FilePath}" Width="100" Height="100" Stretch="Uniform"/>
+                                <Image Source="{Binding FilePath}" Width="100" Height="100" Stretch="Uniform"
+                                       Cursor="Hand" MouseLeftButtonUp="Image_MouseLeftButtonUp" Tag="{Binding}"/>
                                 <Button Content="Удалить" Command="{Binding DataContext.DeleteImageCommand,
                                     RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}" Margin="0,5,0,0"/>
                             </StackPanel>
@@ -59,10 +67,10 @@
         </StackPanel>
 
         <!-- Кнопки -->
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Назад" Width="80" Margin="5" Click="BackButton_Click"/>
-            <Button Content="Удалить" Width="80" Margin="5" Command="{Binding DeleteNoteCommand}"/>
-            <Button Content="Сохранить" Width="80" Margin="5" Command="{Binding SaveNoteCommand}"/>
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Назад" Margin="5" Padding="10,0,10,0" Click="BackButton_Click"/>
+            <Button Content="Удалить" Margin="5" Padding="5,0,5,0" Command="{Binding DeleteNoteCommand}"/>
+            <Button Content="Сохранить" Margin="5" Padding="5,0,5,0" Command="{Binding SaveNoteCommand}"/>
         </StackPanel>
     </Grid>
 </Page>

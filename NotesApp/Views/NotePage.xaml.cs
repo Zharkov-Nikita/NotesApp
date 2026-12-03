@@ -34,5 +34,16 @@ namespace NotesApp.Views
                 mainWindow.MainFrame.Navigate(new NotesPage());
             }
         }
+
+        private void Image_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            var image = sender as Image;
+            if (image != null && image.Tag is Attachment attachment)
+            {
+                var viewer = new ImageViewerWindow(attachment);
+                viewer.Owner = Application.Current.MainWindow;
+                viewer.ShowDialog();
+            }
+        }
     }
 }

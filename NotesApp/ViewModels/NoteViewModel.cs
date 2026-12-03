@@ -1,6 +1,7 @@
 ﻿using Microsoft.Win32;
 using NotesApp.Data;
 using NotesApp.Models;
+using NotesApp.Views;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -129,6 +130,7 @@ namespace NotesApp.ViewModels
                     {
                         using (var db = new ApplicationContext())
                         {
+                            Note.UpdatedAt = DateTime.Now;
                             db.Notes.Update(Note);
                             db.SaveChanges();
                         }
@@ -155,6 +157,12 @@ namespace NotesApp.ViewModels
                             note.DeletedAt = DateTime.Now;
                             db.SaveChanges();
                         }
+                    }
+
+                    var mainWindow = System.Windows.Application.Current.MainWindow as MainWindow;
+                    if (mainWindow != null)
+                    {
+                        mainWindow.MainFrame.Navigate(new NotesPage());
                     }
                 }));
             }

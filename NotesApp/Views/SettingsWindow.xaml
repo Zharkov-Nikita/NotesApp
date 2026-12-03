@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:NotesApp.Views"
         mc:Ignorable="d"
         ResizeMode="NoResize"
-        Title="Настройки" Height="300" Width="415">
+        Title="Настройки" Height="320" Width="415"
+        Background="{DynamicResource WindowBackground}">
     
     <Grid Margin="10">
         <Grid.RowDefinitions>
@@ -20,16 +21,15 @@
         <!-- Тема оформления -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
             <TextBlock Text="Тема оформления:" Width="150" VerticalAlignment="Center"/>
-            <ComboBox Width="150" SelectedIndex="{Binding SelectedThemeIndex}">
-                <ComboBoxItem Content="Светлая"/>
-                <ComboBoxItem Content="Тёмная"/>
-            </ComboBox>
+            <ComboBox Width="150" ItemsSource="{Binding Themes}"
+                      SelectedItem="{Binding SelectedTheme}" VerticalContentAlignment="Center"/>
         </StackPanel>
 
         <!-- Размер шрифта -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
             <TextBlock Text="Размер шрифта:" Width="150" VerticalAlignment="Center"/>
-            <TextBox Width="230" Text="{Binding FontSize, UpdateSourceTrigger=PropertyChanged}"/>
+            <ComboBox Width="150" ItemsSource="{Binding FontSizes}"
+                      SelectedItem="{Binding SelectedFontSize}" VerticalContentAlignment="Center"/>
         </StackPanel>
 
         <!-- Путь к БД -->
@@ -49,8 +49,8 @@
 
         <!-- Кнопки закрытия -->
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Сохранить" Width="80" Margin="5" Command="{Binding SaveSettingsCommand}"/>
-            <Button Content="Закрыть" Width="80" Margin="5" Click="CloseButton_Click"/>
+            <Button Content="Сохранить" Margin="5" Padding="5,0,5,0" Command="{Binding SaveSettingsCommand}"/>
+            <Button Content="Закрыть" Margin="5" Padding="10,0,10,0" Click="CloseButton_Click"/>
         </StackPanel>
     </Grid>
 </Window>

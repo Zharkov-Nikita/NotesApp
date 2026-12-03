@@ -29,9 +29,9 @@
         </ListBox>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button Content="Назад" Width="80" Margin="5" Click="BackButton_Click"/>
-            <Button Content="Восстановить" Width="100" Margin="5" Command="{Binding RestoreNoteCommand}"/>
-            <Button Content="Очистить корзину" Width="120" Margin="5" Command="{Binding ClearTrashCommand}"/>
+            <Button Content="Назад" Margin="5" Padding="5,0,5,0" Click="BackButton_Click"/>
+            <Button Content="Восстановить" Margin="5" Padding="5,0,5,0" Command="{Binding RestoreNoteCommand}"/>
+            <Button Content="Очистить корзину" Margin="5" Padding="5,0,5,0" Command="{Binding ClearTrashCommand}"/>
         </StackPanel>
     </Grid>
 </Page>

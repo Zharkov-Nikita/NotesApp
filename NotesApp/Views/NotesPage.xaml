@@ -18,9 +18,9 @@
 
         <!-- Верхняя панель -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="5">
-            <Button Content="Группы" Width="80" Margin="0,0,5,0" Command="{Binding OpenGroupsCommand}"/>
-            <Button Content="Корзина" Width="80" Margin="0,0,5,0" Command="{Binding OpenTrashCommand}"/>
-            <Button Content="Настройки" Width="80" Command="{Binding OpenSettingsCommand}"/>
+            <Button Content="Группы" Margin="0,0,5,0" Padding="5,0,5,0" Command="{Binding OpenGroupsCommand}"/>
+            <Button Content="Корзина" Margin="0,0,5,0" Padding="5,0,5,0" Command="{Binding OpenTrashCommand}"/>
+            <Button Content="Настройки" Padding="5,0,5,0" Command="{Binding OpenSettingsCommand}"/>
         </StackPanel>
 
         <!-- Поисковая строка -->
@@ -35,7 +35,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Button Grid.Column="0" Content="Добавить" Width="80" Command="{Binding AddNoteCommand}"/>
+            <Button Grid.Column="0" Content="Добавить" Padding="10,0,10,0" Command="{Binding AddNoteCommand}"/>
 
             <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="10,0,0,0">
                 <ListBox ItemsSource="{Binding FilterGroups}" SelectedItem="{Binding SelectedFilterGroup}" BorderThickness="0">
@@ -64,6 +64,8 @@
                         <StackPanel Margin="5">
                             <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16"/>
                             <TextBlock Text="{Binding Content}" TextTrimming="CharacterEllipsis" MaxHeight="40"/>
+                            <TextBlock Text="{Binding UpdatedAt, StringFormat='Изменено: {0:dd.MM.yyyy HH:mm}'}"
+                                       FontSize="12" Foreground="Gray" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Border>
                 </DataTemplate>
